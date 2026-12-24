@@ -10,33 +10,28 @@ headers = {
     "Connection": "keep-alive",
 }
 
-response = requests.get(url, headers=headers)
-soup = BeautifulSoup(response.text, "html.parser")
+response = requests.get(url, headers=headers, timeout=15)
+print("Durum kodu:", response.status_code)
 
+soup = BeautifulSoup(response.text, "html.parser")
 wikitables = soup.find_all("table", class_="wikitable")
-print("Bulunan wikitable sayısı:", len(wikitables))
 
 if wikitables:
     table = wikitables[0]
 
     titles = table.find_all("th")
-    table_titles = [title.get_text().strip() for title in titles]
+    table_titles = [title.get_text(" ", strip=True) for title in titles if title.get_text(strip=True)]
 
-    for item in table_titles:
-        print(item, end="  ")
-    print()
+    print("  |  ".join(table_titles))
     print("-" * 80)
 
-    rows = table.find_all("tr")[1:]
+    rows = table.find_all("tr")
 
     for row in rows:
         tds = row.find_all("td")
-        table_row = [td.get_text().strip() for td in tds]
+        table_row = [td.get_text(" ", strip=True) for td in tds]
 
         if not table_row:
             continue
 
-        result_row = ""
-        for item in table_row:
-            result_row += item + "  |  "
-        print(result_row.rstrip("  |  "))
+        print("  |  ".join(table_row))
